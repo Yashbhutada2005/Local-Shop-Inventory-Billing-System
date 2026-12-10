@@ -18,4 +18,4 @@ A product may be renamed or repriced later. A bill should still show what was so
 
 **5. What would you change before using this system in a real shop?**
 
-I would add login and roles, tax-compliant invoicing if required, stock-change audit logs, database migrations and backups, and stronger concurrency and security tests. I would move from local H2 to a managed database for multi-device use.
+I would add employee accounts and roles, tax-compliant invoicing if required, stock-change audit logs, database migrations and backups, and stronger concurrency and security tests. I would move from local H2 to a managed database for multi-device use.

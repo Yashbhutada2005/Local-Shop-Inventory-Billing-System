@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Product | Shop Inventory</title><link rel="stylesheet" href="/css/style.css"></head>
 <body>
-<header class="site-header"><div class="wrap nav"><a class="brand" href="/">Shop Inventory</a><nav aria-label="Main navigation"><a href="/">Dashboard</a><a class="current" href="/products">Products</a><a href="/sales">Bills</a><a class="button small" href="/sales/new">New bill</a></nav></div></header>
+<header class="site-header"><div class="wrap nav"><a class="brand" href="/">Shop Inventory</a><nav aria-label="Main navigation"><a href="/">Dashboard</a><a class="current" href="/products">Products</a><a href="/sales">Bills</a><a class="button small" href="/sales/new">New bill</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Sign out</button></form></nav></div></header>
 <main class="wrap narrow">
     <div class="page-head"><div><p class="eyebrow">CATALOG</p><h1 th:text="${editing} ? 'Edit product' : 'Add product'">Add product</h1><p>SKU is a unique code you choose for each product.</p></div></div>
     <p class="notice error" th:if="${error}" th:text="${error}"></p>

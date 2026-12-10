@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sign in | Shop Inventory</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<main class="login-wrap">
+    <form class="panel form" th:action="@{/login}" method="post">
+        <p class="eyebrow">LOCAL SHOP SYSTEM</p><h1>Sign in</h1>
+        <p class="muted">Enter the admin username and the password you set before starting the app.</p>
+        <p class="notice error" th:if="${param.error}">Username or password is incorrect.</p>
+        <p class="notice success" th:if="${param.logout}">You have signed out.</p>
+        <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required autofocus></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="button" type="submit">Sign in</button>
+    </form>
+</main>
+</body>
+</html>

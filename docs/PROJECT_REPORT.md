@@ -30,6 +30,7 @@ flowchart LR
 | Billing | Bill creation, stock reduction, history, and receipt display |
 | Returns | Limit return quantity, restore stock, and calculate net sales |
 | Dashboard | Show counts, net revenue, and low-stock products |
+| Login | Require an admin password supplied at startup |
 
 ## Important design decisions
 
@@ -45,4 +46,4 @@ Run `./mvnw test` (or `./mvnw.cmd test` on Windows). Automated tests cover valid
 
 ## Limitations and future work
 
-This local MVP does not include authentication, tax calculations, payments, stock adjustment history, or production database migrations. Before public deployment, add secure user accounts, managed PostgreSQL, backups, migrations, and tests for concurrent use. See [SRS.md](SRS.md) for the detailed scope.
+This local MVP has one admin login but no employee roles, tax calculations, payments, stock adjustment history, or production database migrations. Before public deployment, add managed PostgreSQL, backups, migrations, and tests for concurrent use. See [SRS.md](SRS.md) for the detailed scope.

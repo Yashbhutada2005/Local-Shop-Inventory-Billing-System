@@ -12,7 +12,7 @@ The system helps one local shop operator record products, current stock, sales, 
 ## 2. Users and assumptions
 
 - **Shop operator:** maintains products, creates bills, records returns, and checks stock.
-- The operator runs the app locally on a trusted computer.
+- The operator runs the app locally on a trusted computer and signs in as the single admin user.
 - Stock quantities are whole units. Prices are in Indian rupees with two decimal places.
 - Each product has a unique SKU. A bill can contain up to five entered product rows; repeated products are combined into one line.
 - No customer personal data is collected.
@@ -34,6 +34,7 @@ The system helps one local shop operator record products, current stock, sales, 
 | FR-11 | Show net sales after returns. | Dashboard and bill details reflect sold amount minus returned items. |
 | FR-12 | Show low-stock products. | An active product appears when stock is at or below its reorder level. |
 | FR-13 | Print a receipt. | Browser print dialog can print or save the bill as PDF. |
+| FR-14 | Require admin sign-in for shop pages. | Unauthenticated visitors are redirected to the login page; sign-out ends the session. |
 
 ## 4. Nonfunctional requirements
 
@@ -45,6 +46,7 @@ The system helps one local shop operator record products, current stock, sales, 
 | NFR-04 | Keep local data across app restarts in a file-backed database. |
 | NFR-05 | Do not commit database files, passwords, or other secrets to Git. |
 | NFR-06 | Keep the code split into controllers, business services, models, and repositories. |
+| NFR-07 | Read the admin password from an environment variable and protect form submissions against cross-site request forgery. |
 
 ## 5. Main workflows
 
@@ -102,7 +104,7 @@ erDiagram
 
 ## 7. Out of scope for this MVP
 
-- Login, roles, and public internet deployment
+- Multiple user accounts, employee roles, and public internet deployment
 - GST/tax calculation and legally compliant invoices
 - Payment processing, refunds to bank accounts, and customer records
 - Barcode scanning, purchase orders, supplier management, and stock-change audit logs

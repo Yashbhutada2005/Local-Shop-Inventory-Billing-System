@@ -11,6 +11,9 @@ a { color:var(--blue); }
 .nav nav a { text-decoration:none; color:#344256; }
 .nav nav a.current { color:var(--blue); font-weight:bold; }
 .brand { color:var(--ink); font-weight:800; font-size:20px; text-decoration:none; }
+.logout-button { padding:0; border:0; background:none; color:#344256; font-weight:normal; }
+.logout-button:hover { background:none; color:var(--blue); text-decoration:underline; }
+.login-wrap { width:min(440px,calc(100% - 32px)); margin:10vh auto; }
 .button,button { border:0; border-radius:8px; background:var(--blue); color:white; cursor:pointer; padding:10px 15px; font:inherit; font-weight:600; text-decoration:none; white-space:nowrap; }
 .button:hover,button:hover { background:#173e7d; color:white; }
 .small { padding:7px 11px; font-size:14px; }
