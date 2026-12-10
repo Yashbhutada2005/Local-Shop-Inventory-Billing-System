@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Product | Shop Inventory</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<header class="site-header"><div class="wrap nav"><a class="brand" href="/">Shop Inventory</a><nav aria-label="Main navigation"><a href="/">Dashboard</a><a class="current" href="/products">Products</a><a href="/sales">Bills</a><a class="button small" href="/sales/new">New bill</a></nav></div></header>
+<main class="wrap narrow">
+    <div class="page-head"><div><p class="eyebrow">CATALOG</p><h1 th:text="${editing} ? 'Edit product' : 'Add product'">Add product</h1><p>SKU is a unique code you choose for each product.</p></div></div>
+    <p class="notice error" th:if="${error}" th:text="${error}"></p>
+    <form class="panel form" th:action="${formAction}" th:object="${form}" method="post">
+        <div class="field"><label for="sku">SKU</label><input id="sku" th:field="*{sku}" maxlength="40" required placeholder="RICE-1"><small class="field-error" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}"></small></div>
+        <div class="field"><label for="name">Product name</label><input id="name" th:field="*{name}" maxlength="120" required placeholder="Rice 1 kg"><small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small></div>
+        <div class="form-grid">
+            <div class="field"><label for="price">Selling price (₹)</label><input id="price" type="number" step="0.01" min="0.01" th:field="*{price}" required><small class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small></div>
+            <div class="field"><label for="stock">Current stock</label><input id="stock" type="number" min="0" step="1" th:field="*{stock}" required><small class="field-error" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></small></div>
+        </div>
+        <div class="field"><label for="reorderLevel">Low-stock alert at</label><input id="reorderLevel" type="number" min="0" step="1" th:field="*{reorderLevel}" required><small class="field-error" th:if="${#fields.hasErrors('reorderLevel')}" th:errors="*{reorderLevel}"></small></div>
+        <div class="form-actions"><button class="button" type="submit" th:text="${editing} ? 'Save changes' : 'Add product'">Save</button><a href="/products">Cancel</a></div>
+    </form>
+</main>
+</body>
+</html>

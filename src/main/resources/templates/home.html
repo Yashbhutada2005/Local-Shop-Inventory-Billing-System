@@ -1,16 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shop Inventory &amp; Billing</title>
+    <title>Dashboard | Shop Inventory</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <main class="card">
-        <p class="eyebrow">STEP 1 · PROJECT SETUP</p>
-        <h1>Shop Inventory &amp; Billing</h1>
-        <p>Your application is running. Next, we will add products and stock.</p>
-    </main>
+<header class="site-header">
+    <div class="wrap nav">
+        <a class="brand" href="/">Shop Inventory</a>
+        <nav aria-label="Main navigation">
+            <a class="current" href="/">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/sales">Bills</a>
+            <a class="button small" href="/sales/new">New bill</a>
+        </nav>
+    </div>
+</header>
+<main class="wrap">
+    <div class="page-head">
+        <div><p class="eyebrow">OVERVIEW</p><h1>Shop dashboard</h1><p>Track products, sales, and stock in one place.</p></div>
+        <a class="button" href="/products/new">Add product</a>
+    </div>
+    <section class="stats" aria-label="Shop summary">
+        <div class="stat"><span>Active products</span><strong th:text="${productCount}">0</strong></div>
+        <div class="stat"><span>Bills created</span><strong th:text="${saleCount}">0</strong></div>
+        <div class="stat"><span>Net sales after returns</span><strong th:text="|₹${netRevenue}|">₹0</strong></div>
+        <div class="stat warning"><span>Low-stock products</span><strong th:text="${lowStock.size()}">0</strong></div>
+    </section>
+    <section class="panel">
+        <div class="section-head"><h2>Low-stock alerts</h2><a href="/products">View products</a></div>
+        <p th:if="${lowStock.isEmpty()}" class="muted">No products are at or below their reorder level.</p>
+        <div class="table-wrap" th:unless="${lowStock.isEmpty()}">
+            <table><thead><tr><th>Product</th><th>SKU</th><th>Stock</th><th>Reorder at</th></tr></thead>
+                <tbody><tr th:each="p : ${lowStock}"><td th:text="${p.name}">Product</td><td th:text="${p.sku}">SKU</td><td th:text="${p.stock}">0</td><td th:text="${p.reorderLevel}">0</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>
