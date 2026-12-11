@@ -20,13 +20,18 @@ public class SaleService {
     private final ProductRepository products;
     private final SaleRepository sales;
 
-    public SaleService(ProductRepository products, SaleRepository sales) {
+    private final StockLedger ledger;
+    public SaleService(ProductRepository products, SaleRepository sales, StockLedger ledger) {
+        this.ledger=ledger;
         this.products = products;
         this.sales = sales;
     }
 
     @Transactional
-    public Sale create(List<LineInput> lines) {
+    public Sale create(List<LineInput> lines) { return create(lines, BigDecimal.ZERO, BigDecimal.ZERO); }
+
+    @Transactional
+    public Sale create(List<LineInput> lines, BigDecimal discount, BigDecimal tax) {
         if (lines == null || lines.isEmpty()) {
             throw new IllegalArgumentException("Choose at least one product.");
         }
@@ -39,6 +44,7 @@ public class SaleService {
         }
 
         Sale sale = new Sale();
+        sale.setRates(discount,tax);
         for (Map.Entry<Long, Integer> line : quantities.entrySet()) {
             Product product = products.lockById(line.getKey())
                     .orElseThrow(() -> new IllegalArgumentException("A selected product was not found."));
@@ -50,13 +56,14 @@ public class SaleService {
             }
             sale.addItem(product, line.getValue());
             product.changeStock(-line.getValue());
+            ledger.record(product,-line.getValue(),"Sale");
         }
         return sales.save(sale);
     }
 
     @Transactional
     public void returnItem(long saleId, long itemId, int quantity) {
-        Sale sale = get(saleId);
+        Sale sale = sales.lockById(saleId).orElseThrow(() -> new IllegalArgumentException("Bill not found."));
         SaleItem item = sale.getItems().stream().filter(i -> i.getId().equals(itemId))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Item is not on this bill."));
         if (quantity < 1 || quantity > item.getRemainingReturnable()) {
@@ -66,6 +73,7 @@ public class SaleService {
                 .orElseThrow(() -> new IllegalArgumentException("Product not found."));
         item.returnQuantity(quantity);
         product.changeStock(quantity);
+        ledger.record(product,quantity,"Return: bill #"+saleId);
     }
 
     @Transactional(readOnly = true)

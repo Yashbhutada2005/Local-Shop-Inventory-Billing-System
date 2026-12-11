@@ -13,7 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CatalogService {
     private final ProductRepository products;
 
-    public CatalogService(ProductRepository products) { this.products = products; }
+    private final StockLedger ledger;
+    public CatalogService(ProductRepository products, StockLedger ledger) { this.products = products; this.ledger=ledger; }
 
     public List<Product> all() { return products.findAllByOrderByNameAsc(); }
     public List<Product> active() { return products.findByActiveTrueOrderByNameAsc(); }
@@ -31,19 +32,23 @@ public class CatalogService {
         if (products.existsBySkuIgnoreCase(code)) {
             throw new IllegalArgumentException("This SKU is already used.");
         }
-        return products.save(new Product(code, cleanName(name), cleanPrice(price),
+        Product product=products.save(new Product(code, cleanName(name), cleanPrice(price),
                 nonNegative(stock, "Stock"), nonNegative(reorderLevel, "Reorder level")));
+        ledger.record(product, stock, "Opening stock");
+        return product;
     }
 
     @Transactional
     public Product update(long id, String sku, String name, BigDecimal price, int stock, int reorderLevel) {
-        Product product = get(id);
+        Product product = products.lockById(id).orElseThrow(() -> new IllegalArgumentException("Product not found."));
+        int previousStock=product.getStock();
         String code = cleanSku(sku);
         if (!product.getSku().equalsIgnoreCase(code) && products.existsBySkuIgnoreCase(code)) {
             throw new IllegalArgumentException("This SKU is already used.");
         }
         product.update(code, cleanName(name), cleanPrice(price),
                 nonNegative(stock, "Stock"), nonNegative(reorderLevel, "Reorder level"));
+        if(stock!=previousStock) ledger.record(product, stock-previousStock, "Manual correction");
         return product;
     }
 

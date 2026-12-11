@@ -2,22 +2,22 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Bill | Shop Inventory</title><link rel="stylesheet" href="/css/style.css"></head>
 <body>
-<header class="site-header"><div class="wrap nav"><a class="brand" href="/">Shop Inventory</a><nav aria-label="Main navigation"><a href="/">Dashboard</a><a href="/products">Products</a><a class="current" href="/sales">Bills</a><a class="button small" href="/sales/new">New bill</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Sign out</button></form></nav></div></header>
+<header th:replace="~{navigation :: navigation}"></header>
 <main class="wrap">
     <div class="page-head"><div><p class="eyebrow">RECEIPT</p><h1 th:text="|Bill #${sale.id}|">Bill</h1><p th:text="${#temporals.format(sale.createdAt, 'dd MMM yyyy, HH:mm')}">Date</p></div><button class="button print-hide" type="button" onclick="window.print()">Print / Save as PDF</button></div>
     <p class="notice success print-hide" th:if="${success}" th:text="${success}"></p>
     <p class="notice error print-hide" th:if="${error}" th:text="${error}"></p>
     <section class="panel"><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Unit price</th><th>Sold</th><th>Returned</th><th>Net amount</th></tr></thead>
         <tbody><tr th:each="item : ${sale.items}"><td th:text="${item.productName}">Product</td><td th:text="${item.sku}">SKU</td><td th:text="|₹${item.unitPrice}|">₹0</td><td th:text="${item.quantity}">0</td><td th:text="${item.returnedQuantity}">0</td><td th:text="|₹${item.netLineTotal}|">₹0</td></tr></tbody>
-    </table></div><div class="totals"><p>Original total <strong th:text="|₹${sale.total}|">₹0</strong></p><p>After returns <strong th:text="|₹${sale.netTotal}|">₹0</strong></p></div></section>
-    <section class="panel print-hide"><h2>Record a return</h2><p class="muted">The returned quantity goes back into stock.</p>
+    </table></div><div class="totals"><p>Subtotal <strong th:text="|₹${sale.subtotal}|"></strong></p><p>Discount <strong th:text="|${sale.discountPercent}%|"></strong></p><p>Tax <strong th:text="|${sale.taxPercent}%|"></strong></p><p>Original total <strong th:text="|₹${sale.total}|">₹0</strong></p><p>After returns <strong th:text="|₹${sale.netTotal}|">₹0</strong></p></div></section>
+    <section class="panel print-hide" th:if="${isAdmin}"><h2>Record a return</h2><p class="muted">The returned quantity goes back into stock.</p>
         <div class="return-row" th:each="item : ${sale.items}" th:if="${item.remainingReturnable > 0}">
             <span th:text="|${item.productName} · ${item.remainingReturnable} returnable|">Product</span>
             <form th:action="@{/sales/{id}/returns(id=${sale.id})}" method="post"><input type="hidden" name="itemId" th:value="${item.id}"><label class="sr-only" th:for="|return-${item.id}|">Return quantity</label><input th:id="|return-${item.id}|" name="quantity" type="number" min="1" th:max="${item.remainingReturnable}" required><button type="submit">Return</button></form>
         </div>
         <p class="muted" th:if="${sale.netTotal.signum() == 0}">All items on this bill have been returned.</p>
     </section>
-    <p class="muted receipt-note">This receipt does not include GST or other taxes.</p>
+    <p class="muted receipt-note">Tax is calculated at the entered rate after discount. This receipt is not a certified GST invoice.</p>
     <a class="print-hide" href="/sales">← Back to bills</a>
 </main>
 </body>

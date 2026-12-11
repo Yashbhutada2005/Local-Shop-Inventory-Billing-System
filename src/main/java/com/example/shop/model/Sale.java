@@ -32,6 +32,23 @@ public class Sale {
     @OrderBy("id ASC")
     private List<SaleItem> items = new ArrayList<>();
 
+    private BigDecimal discountPercent;
+    private BigDecimal taxPercent;
+    public BigDecimal getDiscountPercent(){return discountPercent==null?BigDecimal.ZERO:discountPercent;}
+    public BigDecimal getTaxPercent(){return taxPercent==null?BigDecimal.ZERO:taxPercent;}
+    public void setRates(BigDecimal discount,BigDecimal tax){
+        if(discount==null||tax==null||discount.signum()<0||tax.signum()<0||discount.compareTo(new BigDecimal("100"))>0||tax.compareTo(new BigDecimal("100"))>0||discount.scale()>2||tax.scale()>2)
+            throw new IllegalArgumentException("Discount and tax must be between 0 and 100, with at most 2 decimals.");
+        discountPercent=discount;taxPercent=tax;
+    }
+    private BigDecimal adjusted(BigDecimal subtotal){
+        BigDecimal discount=subtotal.multiply(getDiscountPercent()).divide(new BigDecimal("100"),2,java.math.RoundingMode.HALF_UP);
+        BigDecimal taxable=subtotal.subtract(discount);
+        BigDecimal tax=taxable.multiply(getTaxPercent()).divide(new BigDecimal("100"),2,java.math.RoundingMode.HALF_UP);
+        return taxable.add(tax).setScale(2,java.math.RoundingMode.HALF_UP);
+    }
+    public BigDecimal getSubtotal(){return total;}
+    public BigDecimal getRefundTotal(){return getTotal().subtract(getNetTotal());}
     public Sale() { }
 
     public void addItem(Product product, int quantity) {
@@ -41,12 +58,12 @@ public class Sale {
     }
 
     public BigDecimal getNetTotal() {
-        return items.stream().map(SaleItem::getNetLineTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return adjusted(items.stream().map(SaleItem::getNetLineTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
     }
 
     public Long getId() { return id; }
     public LocalDateTime getCreatedAt() { return createdAt; }
-    public BigDecimal getTotal() { return total; }
+    public BigDecimal getTotal() { return adjusted(total); }
     public List<SaleItem> getItems() { return items; }
 }

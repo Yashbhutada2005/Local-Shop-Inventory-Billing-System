@@ -1,73 +1,155 @@
-# Local Shop Inventory & Billing System
+# Shopdesk — Local Shop Inventory & Billing System
 
-A Java and Spring Boot web application for a small shop to track products, stock, bills, and returns. This is a portfolio/college MVP for a single local operator.
+A full-stack Java web application that brings a small shop’s products, billing, purchasing and stock records into one workspace. Shopdesk replaces disconnected stock lists and handwritten calculations with transaction-safe sales, automatic stock updates, printable receipts and clear owner reports.
 
-## What works
+Built as a portfolio and college project by **Yash Bhutada**. The interface uses a restrained, responsive green-and-neutral layout, accessible form labels, keyboard navigation and lightweight CSS transitions, with reduced-motion support. No frontend framework or Node.js installation is required.
 
-- Sign in as one admin and sign out; the password is supplied at startup.
-- Add, edit, search, archive, and restore products.
-- Store product SKU, name, selling price, stock, and low-stock threshold.
-- Create a bill with up to five product rows; stock decreases only if every item is available.
-- View bill history and record partial or full returns; returned units go back into stock.
-- View active-product count, bill count, net sales after returns, and low-stock alerts.
-- Print a receipt or save it as PDF using the browser's print dialog.
-- Save data in a local H2 database file, so it remains after restarting the app.
+## Preview
 
-## Requirements
+Actual screenshots from the running application with synthetic demo data:
 
-- Java 17 or newer (`java -version`)
-- Internet access on the first run so the Maven wrapper can download dependencies
-- An admin password that you choose locally; do not share it or commit it to Git
+![Dashboard with stock alerts and recent bills](docs/images/dashboard.jpg)
 
-## Run on Windows
+| Billing with live totals | Printable receipt |
+| --- | --- |
+| ![Billing](docs/images/billing.jpg) | ![Receipt](docs/images/receipt.jpg) |
 
-Open PowerShell in this project folder:
+![Sales report](docs/images/reports.jpg)
+
+## Features
+
+- **Inventory:** create, edit, search, archive and restore products; unique SKU, price, available stock and reorder threshold.
+- **Billing:** add/remove item rows, search products or scan an exact SKU using a keyboard-style barcode scanner; live total preview, percentage discount and tax.
+- **Safe stock updates:** a sale succeeds only when all requested items are available. Transactions and database row locks protect concurrent sales and returns.
+- **Returns:** partial or full item returns restore stock and recalculate the remaining bill value.
+- **Receipts:** bill history, detail pages and browser printing / Save as PDF.
+- **Purchasing:** supplier records and purchase receipts that increase stock.
+- **Stock history:** movement quantity, resulting balance, reason, actor and timestamp for changes recorded by this version.
+- **Reports:** date-filtered gross billed, refunded value, net sales and daily totals.
+- **Accounts:** owner login and owner-managed cashier accounts; disabled cashier sessions lose access.
+- **Exports:** owner-only product/sales CSV and local H2 SQL backup; a restore helper writes to a separate database.
+- **Demo mode:** seeded grocery products and sample transactions in a temporary in-memory database.
+
+## Roles
+
+| Action | Owner | Cashier |
+| --- | --- | --- |
+| View dashboard, inventory and bills | Yes | Yes |
+| Create bills and print receipts | Yes | Yes |
+| Edit/archive products, record returns | Yes | No |
+| Purchases, reports, exports and stock history | Yes | No |
+| Create/disable cashier accounts | Yes | No |
+
+## Run locally
+
+Requires **Java 17+** and internet for the initial Maven dependency download. Windows PowerShell:
 
 ```powershell
-$env:SHOP_ADMIN_PASSWORD = Read-Host -MaskInput 'Choose a local admin password (8+ characters)'
+git clone https://github.com/Yashbhutada2005/Local-Shop-Inventory-Billing-System.git
+cd Local-Shop-Inventory-Billing-System
+.\scripts\run.ps1
+```
+
+The script privately prompts for an owner password (8+ characters). Open http://localhost:8080 and sign in as `admin` using that password. Stop with Ctrl+C. If your machine blocks local PowerShell scripts, use PowerShell 7:
+
+```powershell
+$env:SHOP_ADMIN_PASSWORD = Read-Host -MaskInput 'Owner password (8+ characters)'
 .\mvnw.cmd spring-boot:run
 ```
 
-Open <http://localhost:8080/> and sign in with username `admin` and the password you chose. Press `Ctrl+C` in PowerShell to stop the app. The password is read from the environment at startup and is not written to the project files.
+`SHOP_ADMIN_USERNAME` optionally changes the owner username. Passwords are supplied through environment variables; never commit them. The normal profile creates `shopdb.mv.db`, ignored by Git, and keeps data across restarts. The local server binds to 127.0.0.1.
 
-To run the tests:
+### Try the seeded demo
 
 ```powershell
-.\mvnw.cmd test
+.\scripts\run.ps1 -Demo
 ```
 
-The app creates `shopdb.mv.db` in this folder. That file is ignored by Git. **Back it up before deleting or moving the project** if you want to keep your products and bills. Tests use a separate in-memory database.
+Demo data resets when the app stops. Use it for screenshots or viva demonstrations; it does not modify the normal file database. Do not use demo mode for records you need to keep.
 
-## Try the main workflow
+## Example workflow
 
-1. Open **Products → Add product** and enter a SKU such as `RICE-1`, name, price, stock, and low-stock level.
-2. Open **New bill**, choose the product, enter a quantity, and create the bill.
-3. Check that stock decreased on **Products**.
-4. Open the bill and record a return. Check that stock increased and the net amount decreased.
-5. Use **Print / Save as PDF** on the receipt if you need a copy.
+1. Add a supplier and receive a delivery under **Purchases**.
+2. Check quantities on **Products** and the movement trail on **Stock movements**.
+3. Open **Create bill**, select two units at ₹120 and one at ₹145.
+4. Set discount to 5% and tax to 0%. Subtotal ₹385 − discount ₹19.25 = **₹365.75**.
+5. Save the bill. Stock decreases atomically and the receipt appears.
+6. Return one ₹120 unit as owner. Remaining subtotal ₹265, discount ₹13.25, remaining value **₹251.75**; refund difference **₹114**.
+7. Review the bill, stock history and date-filtered report; export CSV if needed.
 
-## Project structure
+The scanner is a keyboard-style device entering the product SKU followed by Enter. Camera scanning and arbitrary barcode-to-product lookup are not implemented.
+
+## Billing and reporting rules
+
+Java `BigDecimal` is used for money. Discount is rounded to two decimal places using HALF_UP; tax is applied to the discounted subtotal and rounded the same way. Client-side totals are estimates; the server validates prices, quantities and stock when saving. Returns recalculate the value of remaining quantities using the bill’s original rates; refund value is original total minus remaining total.
+
+Reports group bills by their original creation date and reflect their **current** return state. They are not a ledger of refunds by refund date. Purchase costs are recorded, but inventory valuation and profit accounting are not implemented. Server-local dates determine report boundaries.
+
+## Technology and structure
+
+| Layer | Technology / purpose |
+| --- | --- |
+| Backend | Java 17, Spring Boot 4.2, Spring MVC |
+| Database | Spring Data JPA / Hibernate; local H2, optional PostgreSQL |
+| Authentication | Spring Security, BCrypt, session login, CSRF protection |
+| Interface | Thymeleaf HTML, CSS and vanilla JavaScript |
+| Build / testing | Maven wrapper, JUnit, Spring Boot integration tests |
+| Deployment | Dockerfile, production profile, GitHub Actions verification workflow |
+
+```mermaid
+flowchart LR
+    Browser[Browser: HTML / CSS / JS] --> Security[Spring Security]
+    Security --> Controllers[MVC controllers]
+    Controllers --> Services[Billing / inventory / purchasing services]
+    Services --> Repositories[JPA repositories]
+    Repositories --> Database[(H2 or PostgreSQL)]
+    Controllers --> Templates[Thymeleaf pages]
+    Templates --> Browser
+```
 
 ```text
 src/main/java/com/example/shop/
-  controller/   Web pages and form handling
-  model/        Product, Sale, and SaleItem database objects
-  repository/   Database access
-  service/      Product and billing rules
+  config/       Security, disabled-account filter, demo data
+  controller/   Pages, forms, reports and exports
+  model/        Product, Sale, SaleItem, Supplier, Purchase, Employee, StockMovement
+  repository/   Database queries and locking
+  service/      Transactional business rules
 src/main/resources/
-  templates/    HTML pages
-  static/css/   Styles
-  application.properties
-src/test/java/com/example/shop/  Business-rule tests
-docs/           Requirements, report, and viva preparation
+  templates/    Pages and shared navigation
+  static/       CSS and JavaScript
+  application*.properties
+src/test/       Billing, concurrency, security and database tests
+scripts/        Local run and H2 restore helpers
+docs/           SRS, report, tests, viva, backup, deployment and screenshots
 ```
 
-## Tech stack
+Principal routes: `/`, `/products`, `/sales`, `/sales/new`, `/sales/{id}`, `/admin/reports`, `/admin/purchases`, `/admin/stock-history`, `/admin/employees`. Owner exports live under `/admin/export/`.
 
-Java 17, Spring Boot 4.2, Spring MVC, Spring Security, Thymeleaf, Spring Data JPA, H2, HTML, and CSS. The application runs locally without Node.js or a separate database installation. Spring Boot provides the web and database setup; Thymeleaf renders HTML pages; JPA stores Java objects in database tables. An optional production profile supports PostgreSQL.
+## Verification
 
-## Important limits
+```powershell
+.\mvnw.cmd verify
+```
 
-This MVP has a single admin login, but no user management or roles for employees. It listens only on `127.0.0.1`, so run it on your own computer. It does not calculate GST or other taxes, manage payments, or produce a tax-compliant invoice. A browser printout is a receipt, not a GST invoice. Stock edits have no audit trail. H2 and automatic schema updates are convenient for learning, but a production deployment would need a managed database, migrations, backups, and additional security review.
+Tests cover billing, returns, discount/tax, stock rollback, purchases, concurrent requests, login, CSRF, role boundaries and disabled accounts. Tests use isolated in-memory data. A separate PostgreSQL smoke test runs only when `TEST_POSTGRES_URL`, `TEST_POSTGRES_USER` and `TEST_POSTGRES_PASSWORD` are supplied; it uses **create-drop**, so point it only at an expendable test database.
 
-For an optional portfolio demo, see [deployment guide](docs/DEPLOYMENT.md). Also see [SRS](docs/SRS.md), [project report](docs/PROJECT_REPORT.md), [test plan](docs/TEST_PLAN.md), and [viva questions](docs/VIVA.md).
+The included GitHub Actions workflow provisions PostgreSQL, runs verification and builds the Docker image. Workflow configuration is not proof of a successful hosted run: check the repository’s Actions results.
+
+## Documentation
+
+- [Software Requirements Specification](docs/SRS.md)
+- [Project report and architecture](docs/PROJECT_REPORT.md)
+- [Test plan and validation scope](docs/TEST_PLAN.md)
+- [Five viva questions with answers](docs/VIVA.md)
+- [Backup and restore](docs/BACKUP.md)
+- [Deployment guide](docs/DEPLOYMENT.md)
+
+## Current limits and next improvements
+
+This is a portfolio application, not a certified tax/accounting system. User-entered tax percentages do not make receipts GST-compliant. Online payments, customer accounts, multi-store support, password recovery and login rate limiting are not included. Stock history begins with this feature version; it does not reconstruct older changes. Large datasets need pagination and database-side report aggregation. Production use needs reviewed schema migrations, managed backups and monitoring. Hosting configuration is provided; a public deployment is not included in this repository.
+
+## Resume description
+
+**Local Shop Inventory & Billing System | Java, Spring Boot, Spring Security, JPA, Thymeleaf**
+
+Built a full-stack shop management application with role-based access, transactional billing, stock movement tracking, supplier purchasing, returns and sales reports. Implemented database locking for concurrent stock updates, automated integration tests and a responsive interface with live bill previews and printable receipts.

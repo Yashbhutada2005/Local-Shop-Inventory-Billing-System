@@ -2,9 +2,9 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Products | Shop Inventory</title><link rel="stylesheet" href="/css/style.css"></head>
 <body>
-<header class="site-header"><div class="wrap nav"><a class="brand" href="/">Shop Inventory</a><nav aria-label="Main navigation"><a href="/">Dashboard</a><a class="current" href="/products">Products</a><a href="/sales">Bills</a><a class="button small" href="/sales/new">New bill</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Sign out</button></form></nav></div></header>
+<header th:replace="~{navigation :: navigation}"></header>
 <main class="wrap">
-    <div class="page-head"><div><p class="eyebrow">CATALOG</p><h1>Products</h1><p>Add products, set prices, and manage stock.</p></div><a class="button" href="/products/new">Add product</a></div>
+    <div class="page-head"><div><p class="eyebrow">CATALOG</p><h1>Products</h1><p>Add products, set prices, and manage stock.</p></div><a th:if="${isAdmin}" class="button" href="/products/new">Add product</a></div>
     <p class="notice success" th:if="${success}" th:text="${success}"></p>
     <form class="search" action="/products" method="get"><label for="q">Search by name or SKU</label><div class="search-row"><input id="q" name="q" type="search" th:value="${q}" placeholder="Search products"><button type="submit">Search</button></div></form>
     <section class="panel">
@@ -15,7 +15,7 @@
                 <td th:text="${p.name}">Product</td><td th:text="${p.sku}">SKU</td><td th:text="|₹${p.price}|">₹0</td>
                 <td><span th:text="${p.stock}">0</span> <span class="badge warn" th:if="${p.lowStock}">Low</span></td>
                 <td><span class="badge" th:classappend="${p.active} ? 'ok' : 'muted-badge'" th:text="${p.active} ? 'Active' : 'Archived'">Active</span></td>
-                <td class="actions"><a th:href="@{/products/{id}/edit(id=${p.id})}">Edit</a>
+                <td class="actions" th:if="${isAdmin}"><a th:href="@{/products/{id}/edit(id=${p.id})}">Edit</a>
                     <form th:if="${p.active}" th:action="@{/products/{id}/archive(id=${p.id})}" method="post"><button class="link-button" type="submit">Archive</button></form>
                     <form th:unless="${p.active}" th:action="@{/products/{id}/restore(id=${p.id})}" method="post"><button class="link-button" type="submit">Restore</button></form>
                 </td>

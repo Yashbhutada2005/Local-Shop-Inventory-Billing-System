@@ -1,6 +1,9 @@
 HELP.md
 target/
 shopdb*.db
+.env
+backups/
+restored-shopdb*.db
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

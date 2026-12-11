@@ -1,21 +1,7 @@
 # Five viva / interview questions
 
-**1. Why did you use Spring Boot?**
-
-It starts a Java web application with less setup code. I used Spring MVC for pages, Spring Data JPA for database access, and Spring transactions for bill and stock changes.
-
-**2. Why use `BigDecimal` for prices?**
-
-Binary floating-point values such as `double` can produce rounding errors for money. `BigDecimal` represents decimal values such as `80.00` precisely.
-
-**3. What happens if a bill contains one product with insufficient stock?**
-
-The service rejects the bill. Because bill creation and all stock changes are in one transaction, earlier stock changes from that bill are rolled back.
-
-**4. Why save product name and price in each bill item?**
-
-A product may be renamed or repriced later. A bill should still show what was sold and at what price at the time of sale.
-
-**5. What would you change before using this system in a real shop?**
-
-I would add employee accounts and roles, tax-compliant invoicing if required, stock-change audit logs, database migrations and backups, and stronger concurrency and security tests. I would move from local H2 to a managed database for multi-device use.
+1. **Why Spring Boot?** It configures the web server and integrates MVC, Security and JPA, letting this project focus on inventory rules. Thymeleaf keeps the frontend in the same Java app.
+2. **How do you prevent overselling?** A transaction locks relevant product rows, checks available quantities and updates stock. If any item fails validation, the full transaction rolls back.
+3. **Why use BigDecimal?** Binary floating-point can introduce money rounding errors. BigDecimal represents decimal values, and the application explicitly rounds discount and tax to two places using HALF_UP.
+4. **How are roles enforced?** Spring Security checks server-side routes and methods. Owners can manage stock, returns and accounts; cashiers can bill and view records. Hidden buttons improve usability but are not the access-control mechanism.
+5. **What would you improve for production?** Add reviewed database migrations, scheduled backups with restore drills, login rate limiting, pagination, monitoring and appropriate tax/accounting requirements. Verify deployed PostgreSQL behavior and persistence under real operational conditions.

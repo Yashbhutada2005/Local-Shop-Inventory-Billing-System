@@ -32,9 +32,9 @@ Render provides a free Docker web service, but it sleeps after 15 idle minutes a
 
 ## Security and reliability limits
 
-- The demo has one admin account, no employee roles, no password reset, and no login rate limiting.
+- The app has an owner and managed cashier roles, but no password reset or login rate limiting.
 - Database schema updates use Hibernate's `ddl-auto=update`, not reviewed migrations.
-- There is no automated database backup or audit log.
+- Stock movements are logged. H2 supports manual SQL export; production PostgreSQL needs provider-managed backups.
 - Bills are receipts, not tax-compliant invoices.
 
-For real shop use, add migrations, backups, roles, rate limiting, monitoring, and a tax review. Avoid using real data until those are ready.
+For real shop use, add migrations, managed backups, rate limiting, monitoring, and a tax review. Avoid using real data until those are ready.

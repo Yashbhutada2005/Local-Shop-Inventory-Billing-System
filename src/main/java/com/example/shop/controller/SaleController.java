@@ -26,13 +26,15 @@ public class SaleController {
     @GetMapping("/sales/new")
     public String newSale(Model model) {
         model.addAttribute("products", catalog.active());
-        model.addAttribute("rows", List.of(1, 2, 3, 4, 5));
+        model.addAttribute("rows", List.of(1));
         return "sale-form";
     }
 
     @PostMapping("/sales")
     public String create(@RequestParam("productId") List<String> productIds,
-            @RequestParam("quantity") List<String> quantities, RedirectAttributes redirect) {
+            @RequestParam("quantity") List<String> quantities,
+            @RequestParam(defaultValue="0") java.math.BigDecimal discount,
+            @RequestParam(defaultValue="0") java.math.BigDecimal tax, RedirectAttributes redirect) {
         try {
             if (productIds.size() != quantities.size()) {
                 throw new IllegalArgumentException("Bill items were incomplete.");
@@ -47,7 +49,7 @@ public class SaleController {
                 }
                 lines.add(new LineInput(Long.parseLong(id), Integer.parseInt(quantity)));
             }
-            long saleId = sales.create(lines).getId();
+            long saleId = sales.create(lines,discount,tax).getId();
             redirect.addFlashAttribute("success", "Bill created and stock updated.");
             return "redirect:/sales/" + saleId;
         } catch (IllegalArgumentException | ArithmeticException ex) {

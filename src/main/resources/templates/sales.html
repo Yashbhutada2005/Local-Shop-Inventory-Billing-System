@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Bills | Shop Inventory</title><link rel="stylesheet" href="/css/style.css"></head>
 <body>
-<header class="site-header"><div class="wrap nav"><a class="brand" href="/">Shop Inventory</a><nav aria-label="Main navigation"><a href="/">Dashboard</a><a href="/products">Products</a><a class="current" href="/sales">Bills</a><a class="button small" href="/sales/new">New bill</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Sign out</button></form></nav></div></header>
+<header th:replace="~{navigation :: navigation}"></header>
 <main class="wrap">
     <div class="page-head"><div><p class="eyebrow">SALES</p><h1>Bill history</h1><p>View past bills and record returns.</p></div><a class="button" href="/sales/new">Create bill</a></div>
     <section class="panel"><p class="muted" th:if="${sales.isEmpty()}">No bills yet.</p>

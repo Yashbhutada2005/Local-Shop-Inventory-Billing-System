@@ -7,30 +7,20 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<header class="site-header">
-    <div class="wrap nav">
-        <a class="brand" href="/">Shop Inventory</a>
-        <nav aria-label="Main navigation">
-            <a class="current" href="/">Dashboard</a>
-            <a href="/products">Products</a>
-            <a href="/sales">Bills</a>
-            <a class="button small" href="/sales/new">New bill</a>
-            <form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Sign out</button></form>
-        </nav>
-    </div>
-</header>
+<header th:replace="~{navigation :: navigation}"></header>
 <main class="wrap">
     <div class="page-head">
-        <div><p class="eyebrow">OVERVIEW</p><h1>Shop dashboard</h1><p>Track products, sales, and stock in one place.</p></div>
-        <a class="button" href="/products/new">Add product</a>
+        <div><p class="eyebrow">OVERVIEW</p><h1>Overview</h1><p>Inventory, sales and items that need attention.</p></div>
+        <a th:if="${isAdmin}" class="button" href="/products/new">Add product</a>
     </div>
+
     <section class="stats" aria-label="Shop summary">
         <div class="stat"><span>Active products</span><strong th:text="${productCount}">0</strong></div>
         <div class="stat"><span>Bills created</span><strong th:text="${saleCount}">0</strong></div>
-        <div class="stat"><span>Net sales after returns</span><strong th:text="|₹${netRevenue}|">₹0</strong></div>
-        <div class="stat warning"><span>Low-stock products</span><strong th:text="${lowStock.size()}">0</strong></div>
+        <div class="stat"><span>Net sales</span><strong th:text="|₹${netRevenue}|">₹0</strong></div>
+        <div class="stat warning"><span>Needs restocking</span><strong th:text="${lowStock.size()}">0</strong></div>
     </section>
-    <section class="panel">
+    <div class="dashboard-grid"><section class="panel">
         <div class="section-head"><h2>Low-stock alerts</h2><a href="/products">View products</a></div>
         <p th:if="${lowStock.isEmpty()}" class="muted">No products are at or below their reorder level.</p>
         <div class="table-wrap" th:unless="${lowStock.isEmpty()}">
@@ -38,7 +28,8 @@
                 <tbody><tr th:each="p : ${lowStock}"><td th:text="${p.name}">Product</td><td th:text="${p.sku}">SKU</td><td th:text="${p.stock}">0</td><td th:text="${p.reorderLevel}">0</td></tr></tbody>
             </table>
         </div>
-    </section>
+    </section><section class="panel"><div class="section-head"><h2>Daily operations</h2></div><div class="quick-actions"><a href="/sales/new"><span>Create a new bill<small>Add items, apply discount and checkout</small></span><span>↗</span></a><a href="/products"><span>Browse inventory<small>Find products and check available stock</small></span><span>↗</span></a><a th:if="${isAdmin}" href="/admin/purchases"><span>Receive a delivery<small>Record purchases and replenish stock</small></span><span>↗</span></a></div></section></div>
+<section class="panel"><div class="section-head"><h2>Recent bills</h2><a href="/sales">View all bills →</a></div><p class="muted" th:if="${recentSales.isEmpty()}">Your first sale starts here. Create a bill to see it in this list.</p><div class="table-wrap" th:unless="${recentSales.isEmpty()}"><table><thead><tr><th>Bill</th><th>Created</th><th>Net total</th><th></th></tr></thead><tbody><tr th:each="sale:${recentSales}"><td th:text="|#${sale.id}|"></td><td th:text="${#temporals.format(sale.createdAt,'dd MMM yyyy, HH:mm')}"></td><td th:text="|₹${sale.netTotal}|"></td><td><a th:href="@{/sales/{id}(id=${sale.id})}">View receipt →</a></td></tr></tbody></table></div></section>
 </main>
 </body>
 </html>

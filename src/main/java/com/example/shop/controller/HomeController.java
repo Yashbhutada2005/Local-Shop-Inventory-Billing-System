@@ -20,7 +20,9 @@ public class HomeController {
     public String home(Model model) {
         model.addAttribute("productCount", catalog.active().size());
         model.addAttribute("lowStock", catalog.lowStock());
-        model.addAttribute("saleCount", sales.all().size());
+        var allSales = sales.all();
+        model.addAttribute("saleCount", allSales.size());
+        model.addAttribute("recentSales", allSales.stream().limit(5).toList());
         model.addAttribute("netRevenue", sales.netRevenue());
         return "home";
     }
